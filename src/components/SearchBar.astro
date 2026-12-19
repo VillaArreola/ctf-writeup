@@ -1,67 +1,113 @@
 ---
-// components/SearchBar.astro
-export const hydrate = 'load';
+import Search from '@lucide/astro/icons/search';
+import X from '@lucide/astro/icons/x';
+
+interface Props { tags: string[] }
+const { tags } = Astro.props;
 ---
-<section class="bg-black px-6 py-6 text-white">
-  <label for="search" class="block text-lg font-semibold mb-2">🔍 Buscar Máquinas o técnicas</label>
-  <div class="relative">
-    <input
-      id="search"
-      type="text"
-      x-model="$store.search.query"
-      placeholder="Ej: snmp, hydra, reverse shell..."
-      class="w-full p-3 rounded bg-black text-white border border-gray-700 focus:outline-none focus:ring focus:ring-cyan-400 pr-10"
-    />
-  
-    <!-- Botón CLEAR -->
-    <button
-      type="button"
-      x-show="$store.search.query"
-      @click="$store.search.query = ''"
-      class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-sm"
-      title="Limpiar búsqueda"
-    >
-       <span class="text-md text-white" x-show="$store.search.query">Clear</span>
+<div class="filter" role="search" hidden>
+  <div class="field">
+    <Search size={21} aria-hidden="true" />
+    <input type="text" inputmode="search" id="search" autocomplete="off"
+      aria-label="Buscar por máquina, plataforma, resumen o etiqueta"
+      aria-keyshortcuts="Control+k Meta+k" aria-controls="reports" placeholder="Buscar máquinas o técnicas…" />
+    <kbd aria-hidden="true">Ctrl K</kbd>
+    <button id="clear" type="button" aria-label="Limpiar búsqueda" hidden>
+      <X size={18} aria-hidden="true" /><span>Limpiar</span>
     </button>
   </div>
-  
-
-  <!-- Búsqueda rápida solo visible en desktop -->
-  <div class="hidden sm:block mt-4 text-sm text-gray-400">
-    <p class="mb-1">Búsqueda rápida:</p>
-    <div class="flex flex-wrap gap-3">
-      <template x-for="ejemplo in ['HTB', 'THM', 'OSINT', 'Hydra', 'WordPress', 'nmap', 'SQLi', 'reverse shell', 'XSS', 'LFI', 'crackmapexec', 'dirb', 'burpsuite', 'gobuster', 'wfuzz', 'enum4linux', 'kerberoasting', 'GraphQL', 'subdomain', 'enumeration']" :key="ejemplo">
-        <button
-          type="button"
-          @click="$store.search.query = ejemplo"
-          class="bg-cyan-800 text-white px-3 py-1.5 rounded-full text-xs hover:bg-cyan-700 transition-colors"
-          x-text="ejemplo"
-        ></button>
-      </template>
+  {tags.length > 0 && (
+    <div class="filters" role="group" aria-label="Filtrar por etiqueta">
+      {tags.map(tag => (
+        <button type="button" data-tag={tag} aria-pressed="false"><span aria-hidden="true">#</span>{tag}</button>
+      ))}
     </div>
-  </div>
-</section>
+  )}
+</div>
+<script>
+  const search = document.querySelector<HTMLInputElement>('#search')!;
+  const clear = document.querySelector<HTMLButtonElement>('#clear')!;
+  const hint = document.querySelector<HTMLElement>('.field kbd')!;
+  const empty = document.querySelector<HTMLElement>('#no-results')!;
+  const count = document.querySelector<HTMLElement>('#count')!;
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-tag]');
+  const reports = document.querySelectorAll<HTMLElement>('[data-search]');
+  const normalize = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
-<style scoped>
-  /* Estilos específicos para el componente SearchBar */
-  .search-carousel-container {
-    scroll-behavior: smooth;
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+  function filter() {
+    const query = normalize(search.value);
+    let matches = 0;
+    for (const report of reports) {
+      report.hidden = !normalize(report.dataset.search!).includes(query);
+      if (!report.hidden) matches++;
+    }
+    for (const button of filters) {
+      button.setAttribute('aria-pressed', String(query === normalize(button.dataset.tag!)));
+    }
+    clear.hidden = !search.value;
+    hint.hidden = !clear.hidden;
+    empty.hidden = matches > 0;
+    count.textContent = matches === 0 ? 'Sin coincidencias' : matches === 1 ? '1 writeup' : matches + ' writeups';
   }
-  
-  .search-carousel-container::-webkit-scrollbar {
-    display: none;  /* Chrome, Safari and Opera */
+
+  function reset() {
+    search.value = '';
+    filter();
+    search.focus();
   }
-  
-  .search-dropdown-container {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+
+  search.addEventListener('input', filter);
+  clear.addEventListener('click', reset);
+  document.querySelector('#reset')!.addEventListener('click', reset);
+  for (const button of filters) {
+    button.addEventListener('click', () => {
+      search.value = button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.tag!;
+      filter();
+    });
   }
-  
-  .search-dropdown-container::-webkit-scrollbar {
-    display: none;  /* Chrome, Safari and Opera */
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.activeElement === search) reset();
+    if (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.altKey) {
+      event.preventDefault();
+      search.focus();
+    }
+  });
+  window.addEventListener('pageshow', filter);
+  filter();
+  document.querySelector<HTMLElement>('.filter')!.hidden = false;
+</script>
+<style>
+  .filter { margin-top: 1.5rem; max-width: 34rem; }
+  @media (scripting: enabled) {
+    .filter[hidden] { display: block !important; visibility: hidden; }
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--va-muted);
+    background: #0d1621;
+    border: 1px solid var(--va-control-border);
+    border-radius: .5rem;
+    padding-left: 1rem;
+  }
+  .field:focus-within { border-color: var(--va-focus); box-shadow: 0 0 0 2px #67e8f940; }
+  input { flex: 1; min-width: 0; min-height: 3.125rem; color: var(--va-text); outline: none; }
+  input::placeholder { color: var(--va-muted); }
+  kbd { display: none; }
+  #clear { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 2.75rem; margin-right: .25rem; }
+  #clear span { display: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .25rem; }
+  button { min-height: 2.75rem; }
+  .filters button { color: var(--va-muted); font: .875rem var(--mono); }
+  .filters span { margin-right: .125rem; color: var(--accent); }
+  button:hover, button[aria-pressed=true] { color: var(--va-focus); }
+  button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .25rem; }
+  @media (min-width: 32rem) {
+    #clear { padding-inline: .5rem; }
+    #clear span { display: inline; }
+  }
+  @media (pointer: fine) and (min-width: 52rem) {
+    kbd { display: block; padding: 0 .5rem; margin-right: .75rem; border: 1px solid #47586a; border-radius: .25rem; font-size: .875rem; }
   }
 </style>
-
-  

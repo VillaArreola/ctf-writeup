@@ -1,108 +1,179 @@
 ---
+import type { CollectionEntry } from 'astro:content';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Flag from '@lucide/astro/icons/flag';
+import Calendar from '@lucide/astro/icons/calendar-days';
 import Layout from './layout.astro';
-import Navbar from '../components/Navbar.astro';
-import Footer from '../components/Footer.astro';
 import SearchBar from '../components/SearchBar.astro';
-import '../styles/global.css';
+import Cover from '../components/Cover.astro';
 
-// Astro Props
-const { posts, platform } = Astro.props;
-
-// Metadatos específicos para plataforma
-const platformTitle = `${platform.toUpperCase()} Writeups - Writeups CTF`;
-const platformDescription = `Writeups de CTF de ${platform.toUpperCase()} - Colección de write-ups técnicos de ${platform.toUpperCase()}`;
-const platformImage = "https://ctf.villaarreola.com/images/home-cover.svg";
-const platformUrl = `https://ctf.villaarreola.com/ctf/${platform.toLowerCase()}`;
+interface Props { posts: CollectionEntry<'ctf'>[]; platform?: string }
+const { posts, platform = '' } = Astro.props;
+const platforms: Record<string, string> = { thm: 'TryHackMe', htb: 'Hack The Box', ciberlabs: 'CiberLabs' };
+const name = platforms[platform] ?? platform.toUpperCase();
+const title = name ? `${name} · CTF Writeups` : 'CTF Writeups · VillaArreola';
+const description = name ? `Informes técnicos y evidencias de retos de ${name}.` : 'Análisis de máquinas, técnicas y evidencias de retos CTF.';
+const entries = [...posts].sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+const tags = [...new Set(entries.flatMap(post => post.data.tags ?? []))];
+const date = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<Layout 
-  title={platformTitle}
-  description={platformDescription}
-  image={platformImage}
-  url={platformUrl}
-  type="website"
->
-  <Navbar />
-  <SearchBar />
-
-  <main class="flex-1 max-w-6xl mx-auto w-full" x-data>
-    <div class="grid grid-cols-8 gap-4 sm:gap-6">
-      {posts.map((post, i) => {
-        const colSpan =
-          i === 0 || i === 3 ? 'col-span-5' :
-          i === 1 || i === 2 ? 'col-span-3' :
-          'col-span-4';
-
-        return (
-          <a
-            href={`/ctf/${post.slug}`}
-            class={`group relative ${colSpan} bg-gradient-to-b from-[#16181d] to-[#0d0e10] rounded-2xl p-3 sm:p-4 md:p-6 shadow-xl hover:scale-[1.01] transition duration-200 border border-gray-800 hover:border-cyan-400`}
-            data-title={post.data.title}
-            data-platform={post.data.platform}
-            x-show="`${$el.dataset.title} ${$el.dataset.platform}`.toLowerCase().includes($store.search.query.toLowerCase())"
-          >
-            {/* Imagen de portada */}
-            <img
-              src={`/images/ctf/${post.slug}-cover.webp`}
-              onerror="this.src='/images/default-cover.svg';"
-              alt="Cover"
-              class="w-full h-32 sm:h-40 md:h-48 object-cover rounded mb-3 sm:mb-4"
-            />
-            {/* Título y plataforma */}
-            <div class="mb-3 sm:mb-4">
-              <h3 class="text-sm sm:text-base md:text-lg font-semibold text-white group-hover:text-cyan-400 transition">
-                {post.data.title}
-              </h3>
-              <p class="text-xs sm:text-sm text-gray-400">
-                {post.data.platform} — {new Date(post.data.publishedAt).toLocaleDateString()}
-              </p>
-            </div>
-
-            {/* Descripción y etiquetas */}
-            <div class="flex flex-col sm:flex-row sm:justify-between gap-2 sm:gap-3 md:gap-4 text-xs sm:text-sm text-gray-400 leading-relaxed">
-              <div class="sm:w-1/2 sm:pr-4 md:pr-6 sm:border-r sm:border-gray-700 text-gray-200 bg-black/30 p-2 sm:p-3 rounded-md">
-                <div class="line-clamp-2 sm:line-clamp-3 md:line-clamp-none">
-                  {post.data.preview || 'Este writeup aún no tiene descripción. 🚧'}
-                </div>
-              </div>
-
-              <div class="sm:w-1/2 sm:pl-4 md:pl-6 flex flex-wrap gap-x-1 sm:gap-x-2 gap-y-1 sm:gap-y-2 md:gap-y-3 sm:justify-start sm:items-start self-start">
-                {post.data.tags?.map(tag => {
-                  const tagColors = {
-                    THM: 'bg-purple-600',
-                    HTB: 'bg-red-600',
-                    CiberLabs: 'bg-orange-600',
-                    Default: 'bg-cyan-800'
-                  };
-                  const color = tagColors[tag] || tagColors.Default;
-
-                  return (
-                    <span
-                      class={`text-white px-1.5 sm:px-2 py-0.5 rounded-full text-xs whitespace-nowrap hover:brightness-110 transition duration-200 ${color}`}
-                    >
-                      🔖 {tag}
-                    </span>
-                  );
-                }) || (
-                  <span class="text-gray-500 italic text-xs sm:text-sm">Sin etiquetas</span>
-                )}
-              </div>
-            </div>
-          </a>
-        );
-      })}
+<Layout title={title} description={description}>
+  <div class="intro">
+    <div class="shell">
+      <div class="intro-text">
+        <h1>{name || <>Archivo de <span>retos</span></>}</h1>
+        <p>{description}</p>
+        {entries.length > 0 && <SearchBar tags={tags} />}
+      </div>
     </div>
-
-    {/* Sin resultados */}
-    <p
-      class="text-sm text-gray-500 mt-6"
-      x-show="!Array.from($el.previousElementSibling.children).some(el => el.offsetParent !== null) && $store.search.query"
-      x-text="`No se encontraron resultados para '${$store.search.query}'`"
-    ></p>
-  </main>
-
-  <Footer />
-  
-  <!-- Espaciador para el menú móvil inferior -->
-  <div class="h-20 sm:hidden"></div>
+  </div>
+  <div class="shell catalog">
+    <div class="toolbar">
+      <nav class="platforms" aria-label="Plataformas">
+        <a href="/" aria-current={!platform ? 'page' : undefined}>
+          <Flag size={18} stroke-width={2} aria-hidden="true" focusable="false" />Todos
+        </a>
+        {Object.entries(platforms).map(([id, label]) => (
+          <a href={`/ctf/${id}`} aria-current={platform === id ? 'page' : undefined}>
+            <span class="full">{label}</span><span class="short">{id === 'ciberlabs' ? label : id.toUpperCase()}</span>
+          </a>
+        ))}
+      </nav>
+      {entries.length > 0 && <p id="count" role="status" aria-atomic="true">{entries.length} {entries.length === 1 ? 'writeup' : 'writeups'}</p>}
+    </div>
+    {entries.length ? (
+      <>
+        <div id="reports">
+          {entries.map(({ slug, data }) => (
+            <a class="report" href={`/ctf/${slug}`}
+              data-search={[data.title, data.platform, platforms[data.platform.toLowerCase()], data.preview, ...(data.tags ?? [])].join(' ')}>
+              <div class="visual">
+                <Cover src={data.cover} title={data.title} />
+              </div>
+              <div class="info">
+                <div class="meta">
+                  <span>{platforms[data.platform.toLowerCase()] ?? data.platform}</span>
+                  <time datetime={data.publishedAt.toISOString()}><Calendar size={15} aria-hidden="true" />{date.format(data.publishedAt)}</time>
+                </div>
+                <h2>{data.title}<ArrowUpRight size={22} aria-hidden="true" /></h2>
+                {data.preview && <p>{data.preview}</p>}
+                {!!data.tags?.length && <div class="tags">{data.tags.map(tag => <span>#{tag}</span>)}</div>}
+              </div>
+            </a>
+          ))}
+        </div>
+        <section class="empty" id="no-results" hidden>
+          <h2>Sin coincidencias</h2>
+          <p>Prueba con otra máquina, plataforma o etiqueta.</p>
+          <button type="button" class="action" id="reset">Limpiar búsqueda</button>
+        </section>
+      </>
+    ) : (
+      <section class="empty">
+        <h2>Aún no hay informes de {name} en el catálogo</h2>
+        {platform === 'htb' && <p>Página independiente de prueba · <a class="action" href="/ctf/otro-reto">Otro Reto – HTB</a></p>}
+        <a class="action" href="/">Volver al catálogo</a>
+      </section>
+    )}
+  </div>
 </Layout>
+
+<style>
+  .intro { background: linear-gradient(110deg, #0a111b, #091623); border-bottom: 1px solid var(--va-divider); }
+  .intro .shell { position: relative; padding-block: 1.25rem .5rem; }
+  .intro .shell::before {
+    content: '';
+    position: absolute;
+    inset: .25rem -.75rem auto auto;
+    width: min(34%, 9rem);
+    aspect-ratio: 2;
+    background: url(/terrain.svg) right center / contain no-repeat;
+  }
+  .intro-text { position: relative; }
+  h1 { font-size: clamp(1.5rem, 7.7vw, 2.5rem); max-width: 73%; letter-spacing: -.05em; }
+  h1 span { color: var(--accent); }
+  .intro p { display: none; color: var(--va-muted); margin-top: .5rem; text-wrap: pretty; }
+  .intro-text:not(:has(.filter)) h1 { padding-bottom: 1rem; }
+  .catalog { padding-bottom: 3rem; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+  #count { padding-block: .75rem; }
+  .platforms {
+    display: flex;
+    justify-content: space-evenly;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    background: #0d151f;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--va-divider);
+    color: var(--va-muted);
+    font-weight: 500;
+    font-size: .875rem;
+  }
+  .platforms a { display: flex; min-height: 3.375rem; align-items: center; gap: .5rem; padding-inline: .25rem; border-bottom: 2px solid transparent; }
+  .platforms a:focus-visible { outline-offset: -3px; }
+  .platforms a[aria-current] { color: var(--va-focus); border-color: currentColor; }
+  .full { display: none; }
+  #count { color: var(--va-muted); font: .875rem var(--mono); }
+  #reports { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+  .report {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #2a394a;
+    border-radius: .75rem;
+    background: #0e1620;
+    overflow: hidden;
+  }
+  .visual {
+    background: radial-gradient(ellipse at center, #18304199, transparent 80%),
+      radial-gradient(#293c4b 1px, transparent 1px) center / 14px 14px, #0a121c;
+    display: grid;
+    place-items: center;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--va-divider);
+  }
+  .visual :global(img) { width: 8.5rem; height: 8.5rem; }
+  .info { display: flex; flex: 1; flex-direction: column; padding: 1.25rem; }
+  .meta, time, h2 { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .meta { flex-wrap: wrap; font-size: .875rem; color: var(--va-muted); }
+  .meta span { color: var(--accent); font-weight: 600; }
+  h2 { margin-block: .625rem .5rem; }
+  h2 :global(svg) { flex: none; color: var(--va-muted); }
+  .report:hover, .report:focus-visible { border-color: var(--va-focus); }
+  .report:is(:hover, :focus-visible) :global(svg) { color: var(--va-focus); }
+  .info p, .empty p { color: var(--va-muted); }
+  .info p { font-size: .9375rem; }
+  .tags { margin-top: auto; padding-top: 1.25rem; }
+  .empty { padding-block: 1.5rem; }
+  .empty p { margin-block: .75rem; }
+  @media (min-width: 40rem) {
+    .intro .shell { padding-block: 2.5rem 1.75rem; }
+    .empty { padding-block: 2.5rem; }
+    .intro .shell::before {
+      inset: 0 0 0 46%;
+      width: auto;
+      aspect-ratio: auto;
+    }
+    .intro-text { width: 55%; }
+    .intro p { display: block; }
+    h1 { max-width: none; font-size: clamp(2.125rem, 4.2vw, 3.5rem); }
+    .intro-text:not(:has(.filter)) h1 { padding-bottom: 0; }
+    .toolbar { border-bottom: 1px solid var(--va-divider); margin-block: .75rem 1.5rem; }
+    .platforms { position: static; background: none; gap: 1.5rem; padding: 0; border: none; font-size: 1rem; }
+    .platforms a { padding: 0; min-height: 3.75rem; }
+    .platforms a:focus-visible { outline-offset: 3px; }
+    #reports { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 48rem) {
+    .short { display: none; }
+    .full { display: inline; }
+    .platforms { gap: 2rem; }
+  }
+  @media (min-width: 64rem) {
+    .intro .shell { padding-block: 2.75rem 2rem; }
+    .intro p { font-size: 1.0625rem; }
+    #reports { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .info { padding: 1.5rem; }
+  }
+</style>

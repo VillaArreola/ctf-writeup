@@ -1,149 +1,104 @@
 ---
+import Layout from './layout.astro';
 import SidebarCTF from '../components/SidebarCTF.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import '../styles/global.css';
+import Cover from '../components/Cover.astro';
+import ExternalLink from '@lucide/astro/icons/external-link';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import '@fontsource/fira-code/latin-400.css';
+import '../styles/report.css';
 
-const { frontmatter } = Astro.props;
+interface Props {
+  frontmatter: {
+    title: string;
+    slug: string;
+    platform: string;
+    preview?: string;
+    cover?: string;
+    link?: string;
+    tags?: string[];
+    publishedAt?: Date;
+    toc?: { text: string; id: string }[];
+  };
+}
 
-// Metadatos específicos para CTF
-const ctfTitle = `${frontmatter.title} - Writeups CTF`;
-const ctfDescription = frontmatter.preview || `Write-up técnico de ${frontmatter.title} en ${frontmatter.platform}`;
-const ctfImage = frontmatter.cover ? `https://ctf.villaarreola.com${frontmatter.cover}` : 'https://ctf.villaarreola.com/images/default-cover.svg';
-const ctfUrl = `https://ctf.villaarreola.com/ctf/${frontmatter.slug}`;
+const { title, slug, platform, preview, cover, link, tags, publishedAt, toc = [] } = Astro.props.frontmatter;
+const url = new URL(`/ctf/${slug}`, Astro.site).href;
+const cusdis = import.meta.env.PUBLIC_CUSDIS_APP_ID?.trim();
+const commentsEnabled = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(cusdis ?? '');
+
+// Adjust only generated markup. Preserve the Markdown and every existing fragment.
+const html = (await Astro.slots.render('default'))
+  .replace(/<h[13] id="([^"]*)">\s*<\/h[13]>/g, (_, id) => id ? `<span id="${id}"></span>` : '')
+  .replace('src="/images/ctf/bricksheist-0.webp" alt="Bricks_Heist.png"', 'src="/images/ctf/BricksHeist-0.webp" alt="Ilustración de la máquina Bricks Heist"')
+  .replace('src="/images/ctf/takeover-0.webp" alt="image.png"', 'src="/images/ctf/takeover-0.webp" alt="Certificado de support.futurevera.thm y sus nombres alternativos"')
+  .replace('src="/images/ctf/takeover-1.webp" alt="takeover.png"', 'src="/images/ctf/takeover-1.webp" alt="Bandera sobre la cima de una montaña"');
 ---
 
-<html lang="es" class="min-h-screen">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    
-    <!-- Título dinámico -->
-    <title>{ctfTitle}</title>
-    
-    <!-- Metadatos básicos -->
-    <meta name="description" content={ctfDescription} />
-    <meta name="author" content="Villa Arreola" />
-    <meta name="robots" content="index, follow" />
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="article" />
-    <meta property="og:url" content={ctfUrl} />
-    <meta property="og:title" content={ctfTitle} />
-    <meta property="og:description" content={ctfDescription} />
-    <meta property="og:image" content={ctfImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:site_name" content="Writeups CTF" />
-    <meta property="og:locale" content="es_MX" />
-    <meta property="article:published_time" content={frontmatter.publishedAt} />
-    {frontmatter.tags?.map(tag => <meta property="article:tag" content={tag} />)}
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={ctfUrl} />
-    <meta property="twitter:title" content={ctfTitle} />
-    <meta property="twitter:description" content={ctfDescription} />
-    <meta property="twitter:image" content={ctfImage} />
-    <meta property="twitter:creator" content="@villaarreola" />
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/images/MVLOGO.png" />
-    <link rel="apple-touch-icon" href="/images/MVLOGO.png" />
-    
-    <!-- Tema de color -->
-    <meta name="theme-color" content="#0891b2" />
-    <meta name="msapplication-TileColor" content="#0891b2" />
-    
-    <!-- Google Analytics (GA4) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-XXXXXXXXXX');
-    </script>
-    
-    <!-- Alpine.js para búsqueda dinámica -->
-    <script type="module">
-      import Alpine from 'https://cdn.skypack.dev/alpinejs';
-      window.Alpine = Alpine;
-      Alpine.store('search', { query: '' });
-      Alpine.start();
-    </script>
-  </head>
-
-  <body class="min-h-screen flex flex-col bg-black text-white font-sans px-4 sm:px-6 py-6 sm:py-10 relative">
-    <Header frontmatter={frontmatter} />
-
-    <div class="flex flex-col lg:flex-row flex-grow max-w-7xl mx-auto py-6 sm:py-10 px-4 sm:px-6 w-full relative z-10">
-      <!-- Sidebar con índice dinámico -->
-      <SidebarCTF frontmatter={frontmatter} />
-
-      <!-- Contenido principal -->
-      <main class="w-full lg:w-4/5 lg:pl-6 relative z-0">
-        <!-- Banner del writeup -->
-        <section
-          class="relative w-full min-h-48 sm:min-h-64 text-white overflow-hidden rounded-xl shadow mb-6 sm:mb-8 flex flex-col justify-end"
-          style={`background-image: url('/images/ctf/${frontmatter.slug}-cover.webp'); background-size: cover; background-position: center;`}
-        >
-          <!-- Contenido responsivo abajo -->
-          <div class="z-10 px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 lg:gap-6 bg-gradient-to-t from-black/80 sm:bg-black/70 backdrop-blur-sm">
-            <!-- Info -->
-            <div class="flex flex-col gap-1 sm:gap-2">
-              <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-cyan-400">{frontmatter.title}</h1>
-              <div class="flex flex-col sm:flex-row gap-1 sm:gap-3 flex-wrap text-xs sm:text-sm text-gray-300">
-                <span>🧩 CVE: <strong>{frontmatter.cve ?? 'N/A'}</strong></span>
-                <span>💪 Dificultad: <strong>{frontmatter.difficulty ?? 'Desconocida'}</strong></span>
-                <span>📅 Fecha: <strong>{new Date(frontmatter.publishedAt).toLocaleDateString('es-MX')}</strong></span>
-              </div>
-            </div>
-        
-            <!-- Tags -->
-            <div class="flex gap-1 sm:gap-2 flex-wrap justify-start sm:justify-end">
-              {frontmatter.tags?.map(tag => {
-                const tagColors = {
-                  THM: 'bg-purple-600',
-                  HTB: 'bg-red-600',
-                  CiberLabs: 'bg-orange-600',
-                  OSINT: 'bg-yellow-500',
-                  Default: 'bg-cyan-800',
-                };
-                const color = tagColors[tag] || tagColors.Default;
-        
-                return (
-                  <span
-                    class={`text-white px-1.5 sm:px-2 py-0.5 rounded-full text-xs whitespace-nowrap hover:brightness-110 transition duration-200 ${color}`}
-                  >
-                    🔖 {tag}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-        
-        <article class="prose prose-invert max-w-none prose-sm sm:prose-base lg:prose-lg">
-          <slot />
-        </article>
-      
-        <!-- Comentarios (mantener fuera del artículo) -->
-        <div class="mt-8 sm:mt-16">
-          <div
-            id="cusdis_thread"
-            data-host="https://cusdis.com"
-            data-app-id="TU_ID_CUSDIS"
-            data-page-id={frontmatter.slug}
-            data-page-url={`https://ctf.villaarreola.com/ctf/${frontmatter.slug}`}
-            data-page-title={frontmatter.title}
-          ></div>
+<Layout title={`${title.trim()} · CTF Writeups`} type="article" description={preview || `Informe de ${title} en ${platform}`}
+  image={cover || '/images/default-cover.svg'} publishedAt={publishedAt} tags={tags}>
+  <div class="shell reading">
+    <nav class="crumbs" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a><ChevronRight size={15} aria-hidden="true" />
+      <a href={`/ctf/${platform.toLowerCase()}`}>{platform}</a><ChevronRight size={15} aria-hidden="true" />
+      <span aria-current="page">{title}</span>
+    </nav>
+    <div class="overview">
+      <Cover src={cover} title={title} />
+      <div>
+        <h1>{title}</h1>
+        <div class="facts">
+          <a href={`/ctf/${platform.toLowerCase()}`}>{platform}</a>
+          {publishedAt && <time datetime={publishedAt.toISOString()}>{publishedAt.toLocaleDateString('es-MX', { dateStyle: 'long', timeZone: 'UTC' })}</time>}
         </div>
-      </main>
+        {!!tags?.length && <div class="tags">{tags.map(tag => <span>#{tag}</span>)}</div>}
+      </div>
+      {link && /^https?:\/\//i.test(link) && (
+        <a class="source" href={link} target="_blank" rel="noopener noreferrer">Ver en {platform}<ExternalLink size={16} aria-hidden="true" /></a>
+      )}
     </div>
+    <div class:list={['document', { indexed: toc.length }]}>
+      {toc.length > 0 && <SidebarCTF toc={toc} />}
+      <div class="body-column">
+        <article class="prose" set:html={html} />
+        {commentsEnabled && (
+          <section class="comments">
+            <h2>Comentarios</h2>
+            <div id="cusdis_thread" data-host="https://cusdis.com" data-app-id={cusdis}
+              data-page-id={slug} data-page-url={url} data-page-title={title}></div>
+            <script is:inline defer src="https://cusdis.com/js/cusdis.es.js"></script>
+          </section>
+        )}
+      </div>
+    </div>
+  </div>
+</Layout>
 
-    <Footer />
-    
-    <!-- Espaciador para el menú móvil inferior -->
-    <div class="h-20 sm:hidden"></div>
-  </body>
-</html>
+<script>
+  for (const block of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Copiar';
+    const bar = document.createElement('div');
+    bar.className = 'code-tools';
+    const message = document.createElement('span');
+    message.setAttribute('role', 'status');
+    bar.append(message, button);
+    block.before(bar);
+    let timer: number;
+    button.addEventListener('click', async () => {
+      window.clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(block.textContent ?? '');
+        message.textContent = 'Copiado';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(block);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        message.textContent = 'Copia el texto manualmente';
+      }
+      timer = window.setTimeout(() => { message.textContent = ''; }, 3500);
+    });
+  }
+</script>

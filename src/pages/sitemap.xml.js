@@ -17,6 +17,16 @@ export async function GET() {
         changefreq: 'weekly'
       },
       {
+        url: 'https://ctf.villaarreola.com/ctf/ciberlabs',
+        priority: 0.9,
+        changefreq: 'weekly'
+      },
+      {
+        url: 'https://ctf.villaarreola.com/ctf/otro-reto',
+        priority: 0.8,
+        changefreq: 'monthly'
+      },
+      {
         url: 'https://ctf.villaarreola.com/ctf/htb',
         priority: 0.9,
         changefreq: 'weekly'

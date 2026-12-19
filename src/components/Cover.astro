@@ -1,0 +1,17 @@
+---
+interface Props { src?: string; title: string }
+const { src, title } = Astro.props;
+---
+<img class="cover" src={src || '/images/default-cover.svg'} alt={`Portada de ${title.trim()}`} width="160" height="160" />
+<script>
+  for (const image of document.querySelectorAll<HTMLImageElement>('img.cover')) {
+    function fallback() {
+      image.src = '/images/default-cover.svg';
+    }
+    if (image.complete && !image.naturalWidth) fallback();
+    else image.addEventListener('error', fallback, { once: true });
+  }
+</script>
+<style>
+  .cover { object-fit: contain; border-radius: .375rem; }
+</style>

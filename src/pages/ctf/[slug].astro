@@ -1,35 +1,24 @@
 ---
-import { getCollection, getEntryBySlug } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import CTFLayout from '../../layouts/CTFLayout.astro';
+
+interface Props { post: CollectionEntry<'ctf'> }
 
 export async function getStaticPaths() {
   const posts = await getCollection('ctf');
-  return posts.map((post) => ({
+  return posts.map(post => ({
     params: { slug: post.slug },
+    props: { post },
   }));
 }
 
-const { slug } = Astro.params;
-const post = await getEntryBySlug('ctf', slug);
-
-if (!post) throw new Error('Post no encontrado');
+const { post } = Astro.props;
 const { Content, headings } = await post.render();
 const toc = headings
-  .filter(h => h.depth === 2) // Solo encabezados ## (no ### o #)
-  .map(h => ({
-    text: h.text,
-    id: h.slug, // ya viene generado
-  }));
-
-const frontmatter = {
-  ...post.data,
-  slug,
-  toc,
-};
-
-console.log("👉 Frontmatter recibido:", frontmatter);
+  .filter(heading => heading.depth === 2)
+  .map(heading => ({ text: heading.text, id: heading.slug }));
 ---
 
-<CTFLayout frontmatter={frontmatter}>
+<CTFLayout frontmatter={{ ...post.data, slug: post.slug, toc }}>
   <Content />
 </CTFLayout>

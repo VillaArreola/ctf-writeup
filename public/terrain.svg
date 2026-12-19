@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
+  <defs>
+    <radialGradient id="fade">
+      <stop offset="0.34" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="edges"><ellipse cx="345" cy="167" rx="336" ry="160" fill="url(#fade)"/></mask>
+    <linearGradient id="slope" x2="0" y2="1">
+      <stop stop-color="#23daf6" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#0064f8" stop-opacity=".01"/>
+    </linearGradient>
+    <pattern id="mesh" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#448ad4" stroke-width=".6"/>
+    </pattern>
+    <path id="ridge" d="M-110 220C-55 137 40 217 122 189S200 115 272 133S358 56 409 87S453 158 523 169S667 189 699 244"/>
+    <g id="contour" stroke-width=".9">
+      <use href="#ridge"/>
+      <use href="#ridge" transform="translate(408 85) scale(1.03 1.01) translate(-408 -78)"/>
+      <use href="#ridge" transform="translate(408 85) scale(1.06 1.02) translate(-408 -71)"/>
+      <use href="#ridge" transform="translate(408 85) scale(1.09 1.03) translate(-408 -64)"/>
+    </g>
+    <path id="cross" d="M-5 0H5M0 -5V5" stroke="#82cfff"/>
+    <g id="point">
+      <circle r="9" fill="#0d2639" stroke="#3ac9ff" stroke-width=".9"/>
+      <circle r="3.5" fill="#80f3ff"/>
+    </g>
+  </defs>
+  <g mask="url(#edges)">
+    <path fill="url(#mesh)" d="M0 0h640v320H0z" opacity=".6"/>
+    <g stroke="#2462ae" opacity=".7">
+      <use href="#contour" transform="translate(770 -41) scale(-.88 1.12)"/>
+      <use href="#contour" transform="translate(770 -10) scale(-.88 1.12)"/>
+      <use href="#contour" transform="translate(557 1) scale(-.9 1.05)"/>
+      <use href="#contour" transform="translate(557 31) scale(-.9 1.05)"/>
+    </g>
+    <use href="#ridge" fill="#091623"/>
+    <use href="#ridge" fill="url(#slope)"/>
+    <use href="#contour" stroke="#26c9f6"/>
+    <use href="#contour" transform="translate(-49 24) scale(1.12 1.04)" stroke="#1aafea"/>
+    <use href="#contour" transform="translate(-103 49) scale(1.25 1.08)" stroke="#1491e5"/>
+    <use href="#contour" transform="translate(-162 76) scale(1.39 1.12)" stroke="#1380da"/>
+    <use href="#contour" transform="translate(-227 104) scale(1.55 1.16)" stroke="#146bce"/>
+    <use href="#contour" transform="translate(-298 132) scale(1.72 1.20)" stroke="#1656ba"/>
+    <use href="#contour" transform="translate(-375 161) scale(1.91 1.24)" stroke="#104899"/>
+    <path d="M370 100L207 317M395 113L440 320M419 123L564 314M341 123L86 307M433 147L650 295" stroke="#1694d1" opacity=".6"/>
+    <use href="#cross" x="160" y="96"/><use href="#cross" x="544" y="96"/>
+    <use href="#cross" x="512" y="224"/><use href="#cross" x="160" y="256"/>
+    <path d="M62 274C190 247 134 201 225 210S375 248 363 192S262 170 315 145S421 153 393 84" stroke="#081828" stroke-width="4"/>
+    <path d="M62 274C190 247 134 201 225 210S375 248 363 192S262 170 315 145S421 153 393 84" stroke="#85f6ff" stroke-width="2" stroke-dasharray="5 5"/>
+    <use href="#point" x="225" y="210"/><use href="#point" x="363" y="192"/>
+    <use href="#point" x="315" y="145"/>
+  </g>
+  <ellipse cx="393" cy="83" rx="16" ry="5" fill="#186882" stroke="#55f2ff"/>
+  <ellipse cx="393" cy="83" rx="6" ry="2" fill="#c5fcff"/>
+  <path d="M393 82V25" stroke="#9df9ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M394 26C414 16 425 39 449 27L444 43L449 55C423 68 413 45 394 54Z" fill="#25daef" stroke="#96fbff" stroke-linejoin="round"/>
+</svg>

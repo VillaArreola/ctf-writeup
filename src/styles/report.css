@@ -1,0 +1,69 @@
+.reading { max-width: 70rem; padding-bottom: 4rem; }
+.crumbs, .facts, .overview, .source { display: flex; align-items: center; flex-wrap: wrap; }
+.crumbs, .facts { gap: .5rem; color: var(--va-muted); font-size: .875rem; }
+.crumbs { padding-top: .75rem; }
+.crumbs a, .source { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.crumbs [aria-current] { color: var(--va-text); }
+.overview { gap: 1rem; padding-block: 1rem 1.5rem; }
+.overview .cover { width: 5rem; height: 5rem; }
+.overview > div { flex: 1 1 11rem; }
+.facts { margin-top: .5rem; gap: 1rem; }
+.facts a { color: var(--va-focus); text-decoration: underline; text-underline-offset: .25rem; }
+.overview .tags { margin-top: .5rem; }
+.source { gap: .5rem; border: 1px solid var(--va-control-border); padding-inline: 1rem; border-radius: .375rem; }
+.document { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.body-column { min-width: 0; max-width: 72ch; font-size: clamp(1rem, 1.7vw, 1.125rem); }
+.prose { line-height: 1.7; color: #d7e1ed; }
+.prose :is(h2,h3,h4) { color: var(--va-text); margin-block: 2rem 1rem; line-height: 1.4; }
+.prose h2 { font-size: clamp(1.25rem, 3vw, 1.5rem); }
+.prose h3 { font-size: 1.1875rem; }
+.prose > :first-child { margin-top: 0; }
+.prose :is(p, ul, ol, table, details, pre, blockquote, img) { margin-block: 1rem; }
+.prose :is(ul, ol) { padding-left: 1.5rem; list-style: revert; }
+.prose li::marker { color: var(--accent); }
+.prose strong { color: var(--va-text); }
+.prose a { color: var(--va-link); text-decoration: underline; text-underline-offset: .2em; }
+.prose a:hover { color: var(--va-focus); }
+.prose hr, .comments { margin-block: 2rem; border-color: var(--va-divider); }
+.prose blockquote { border-left: 3px solid var(--accent); padding-inline: 1rem; color: var(--va-muted); }
+.prose img { max-width: 100%; max-height: 70vh; width: auto; height: auto; border-radius: .5rem; margin-inline: auto; }
+.prose pre, .prose code { font: .875rem/1.65 var(--mono); }
+/* Contraste de los comentarios de Shiki en github-dark. */
+.prose .astro-code span[style*="#6A737D" i] { color: var(--va-muted) !important; }
+.prose :not(pre) > code { padding: .125rem .25rem; background: var(--va-surface); color: var(--va-focus); border-radius: .25rem; }
+.prose pre {
+  background: var(--va-code-bg) !important;
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--va-divider);
+  border-radius: .5rem;
+}
+.code-tools {
+  background: var(--va-surface);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  font-size: .875rem;
+  border-radius: .5rem .5rem 0 0;
+  padding-inline: 1rem;
+  color: var(--va-muted);
+}
+.code-tools button { min-height: 2.75rem; color: var(--va-focus); }
+.code-tools button:hover { text-decoration: underline; }
+.prose .code-tools + pre { margin-top: 0; border-radius: 0 0 .5rem .5rem; }
+.prose details { padding: .5rem 1rem; border: 1px solid var(--va-divider); border-radius: .5rem; }
+.prose summary { padding-block: .5rem; list-style: revert; color: var(--va-focus); }
+.prose summary::-webkit-details-marker { display: inline; }
+.prose table { display: block; overflow-x: auto; }
+.prose :is(td, th) { border: 1px solid var(--va-divider); text-align: left; padding: .5rem; }
+@media (min-width: 40rem) {
+  .overview { gap: 1.5rem; padding-block: 1.5rem 2rem; }
+  .overview .cover { width: 8rem; height: 8rem; }
+}
+@media (min-width: 64rem) {
+  .overview { border-bottom: 1px solid var(--va-divider); }
+  .document { padding-top: 2rem; }
+  .indexed { grid-template-columns: minmax(0, 1fr) minmax(15rem, 26%); gap: 3rem; }
+  .body-column { grid-column: 1; grid-row: 1; }
+}
